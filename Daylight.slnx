@@ -1,0 +1,33 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="Release-Android" />
+    <BuildType Name="Release-Windows" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="README.md" />
+    <File Path="data/zurich_sun_2020-2050.csv" />
+    <File Path="tools/generate_sun_data.py" />
+  </Folder>
+  <Project Path="Daylight/Daylight.csproj">
+    <BuildType Solution="Release-Android|*" Project="Release" />
+    <BuildType Solution="Release-Windows|*" Project="Release" />
+    <Build Solution="Release|*" Project="false" />
+    <Build Solution="Release-Android|*" Project="false" />
+    <Build Solution="Release-Windows|*" Project="false" />
+    <Deploy Solution="Debug|*" />
+  </Project>
+  <Project Path="Daylight.Core/Daylight.Core.csproj">
+    <BuildType Solution="Release-Android|*" Project="Release" />
+    <BuildType Solution="Release-Windows|*" Project="Release" />
+  </Project>
+  <Project Path="Daylight.Core.Tests/Daylight.Core.Tests.csproj">
+    <BuildType Solution="Release-Android|*" Project="Release" />
+    <BuildType Solution="Release-Windows|*" Project="Release" />
+  </Project>
+  <Project Path="Daylight.Release/Daylight.Release.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
+</Solution>

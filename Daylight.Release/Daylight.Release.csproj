@@ -1,0 +1,56 @@
+<Project>
+	<!--
+		Makes the finished apps and puts them in the top-level bin folder:
+		  Release          bin\Daylight.exe and bin\Daylight.apk
+		  Release-Windows  bin\Daylight.exe
+		  Release-Android  bin\Daylight.apk
+		Contains no code. The apps are published from ..\Daylight with their own working folders,
+		so this never disturbs Debug builds or an open Visual Studio.
+	-->
+	<Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Configurations>Debug;Release;Release-Windows;Release-Android</Configurations>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<IsPackable>false</IsPackable>
+		<!-- Visual Studio must not skip this project as "up to date" -->
+		<DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+		<AppProject>$(MSBuildThisFileDirectory)..\Daylight\Daylight.csproj</AppProject>
+		<OutputFolder>$(MSBuildThisFileDirectory)..\bin\</OutputFolder>
+		<WorkFolder>$(MSBuildThisFileDirectory)obj\publish\</WorkFolder>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<App Include="$(MSBuildProjectFullPath)" Properties="AppPlatform=windows;AppFramework=net10.0-windows10.0.19041.0" Condition="'$(Configuration)' == 'Release' or '$(Configuration)' == 'Release-Windows'" />
+		<App Include="$(MSBuildProjectFullPath)" Properties="AppPlatform=android;AppFramework=net10.0-android" Condition="'$(Configuration)' == 'Release' or '$(Configuration)' == 'Release-Android'" />
+	</ItemGroup>
+
+	<Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+	<Target Name="Build">
+		<MSBuild Projects="@(App)" Targets="PublishApp" BuildInParallel="true" />
+	</Target>
+
+	<Target Name="Clean">
+		<RemoveDir Directories="$(WorkFolder)" />
+	</Target>
+
+	<Target Name="Rebuild" DependsOnTargets="Clean;Build" />
+
+	<Target Name="PublishApp">
+		<PropertyGroup>
+			<!-- Visual Studio's own build settings must not leak into this separate build -->
+			<ForgetBuildVariables>set &quot;MSBuildSDKsPath=&quot;&amp; set &quot;MSBuildExtensionsPath=&quot;&amp; set &quot;MSBuildLoadMicrosoftTargetsReadOnly=&quot;&amp; set &quot;MSBUILD_EXE_PATH=&quot;&amp; </ForgetBuildVariables>
+		</PropertyGroup>
+		<!-- nr:false: leftover build processes would otherwise keep this step waiting -->
+		<Exec Command="$(ForgetBuildVariables)dotnet publish &quot;$(AppProject)&quot; -c Release -f $(AppFramework) -nologo -v:minimal -nr:false -p:UseSharedCompilation=false -p:AppPlatform=$(AppPlatform) -p:ArtifactsPath=&quot;$(WorkFolder)$(AppPlatform)&quot;" />
+		<ItemGroup>
+			<Finished Condition="'$(AppPlatform)' == 'windows'" Include="$(WorkFolder)windows\publish\Daylight\**\Daylight.exe" />
+			<Finished Condition="'$(AppPlatform)' == 'android'" Include="$(WorkFolder)android\publish\Daylight\**\*-Signed.apk" />
+		</ItemGroup>
+		<Error Condition="'@(Finished->Count())' != '1'" Text="Expected one finished file for $(AppPlatform), found: @(Finished)" />
+		<Copy SourceFiles="@(Finished)" DestinationFiles="$(OutputFolder)Daylight%(Finished.Extension)" />
+		<Message Importance="high" Text="Finished: $([System.IO.Path]::GetFullPath('$(OutputFolder)Daylight'))%(Finished.Extension)" />
+	</Target>
+</Project>
