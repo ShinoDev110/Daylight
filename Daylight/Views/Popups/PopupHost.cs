@@ -69,6 +69,8 @@ public sealed class PopupHost : Grid
 
 	public bool IsOpen { get; private set; }
 
+	/// <summary>Opens a popup.</summary>
+	/// <param name="title">Gets the title from the texts, so it can follow a language change.</param>
 	public void Show(Func<Texts, string> title, Texts texts, View content)
 	{
 		_titleOf = title;

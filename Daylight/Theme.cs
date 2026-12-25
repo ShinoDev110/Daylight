@@ -6,6 +6,7 @@ namespace Daylight;
 /// <summary>Every colour of the app.</summary>
 public static class Theme
 {
+	// Surfaces, from the darkest at the back to the lightest in front
 	public static readonly Color Background = Color.FromArgb("#1E2433");
 	public static readonly Color Panel = Color.FromArgb("#283044");
 	public static readonly Color Raised = Color.FromArgb("#38425A");
@@ -15,12 +16,15 @@ public static class Theme
 
 	public static readonly Color Text = Color.FromArgb("#F1F3F9");
 	public static readonly Color MutedText = Color.FromArgb("#AEB7CC");
+
 	/// <summary>Muted text right on the background, where the glow makes it brighter behind.</summary>
 	public static readonly Color TextOnGlow = Color.FromArgb("#CCD3E2");
 
+	// Selected things, like the picked day in the calendar
 	public static readonly Color Accent = Color.FromArgb("#FFD166");
 	public static readonly Color OnAccent = Color.FromArgb("#2A2310");
 
+	// One colour per metric, shared by both charts
 	public static readonly Color Sunrise = Color.FromArgb("#FFBE4F");
 	public static readonly Color Sunset = Color.FromArgb("#BD97FF");
 	public static readonly Color DayLength = Color.FromArgb("#63CBFF");
@@ -28,6 +32,7 @@ public static class Theme
 	/// <summary>Panels let a little of the season glow through.</summary>
 	public static readonly Color ChartPanel = Panel.WithAlpha(0.86f);
 
+	/// <summary>The colour of a metric in the charts, cards and legend.</summary>
 	public static Color Of(SunMetric metric) => metric switch
 	{
 		SunMetric.Sunrise => Sunrise,

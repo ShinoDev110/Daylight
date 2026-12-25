@@ -1,5 +1,6 @@
 namespace Daylight.Core.Localization;
 
+/// <summary>The languages of the app.</summary>
 public enum Language
 {
 	English,

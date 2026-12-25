@@ -2,6 +2,7 @@ using Daylight.Core.ViewModels;
 
 namespace Daylight.Controls;
 
+/// <summary>How much room a card has, from a phone held sideways to a wide window.</summary>
 public enum MetricCardSize
 {
 	Tiny,
@@ -34,6 +35,7 @@ public partial class MetricCard : ContentView
 		new Windows.UI.ViewManagement.UISettings().TextScaleFactor;
 #endif
 
+	/// <summary>Keeps room for the compared day, so the page doesn't jump while comparing.</summary>
 	public bool ShowsOther
 	{
 		get => Other.IsVisible;

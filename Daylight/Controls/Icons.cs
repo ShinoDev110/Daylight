@@ -5,6 +5,7 @@ using Path = Microsoft.Maui.Controls.Shapes.Path;
 
 namespace Daylight.Controls;
 
+/// <summary>The icons of the app.</summary>
 public enum Icon
 {
 	None,
@@ -38,6 +39,7 @@ public static class Icons
 		InputTransparent = true,
 	};
 
+	/// <summary>The lines of an icon as SVG path data.</summary>
 	private static string DataOf(Icon icon) => icon switch
 	{
 		Icon.Settings => Gear,
@@ -51,6 +53,7 @@ public static class Icons
 		_ => "",
 	};
 
+	/// <summary>Calculates the teeth of the gear around a round hole.</summary>
 	private static string CreateGear()
 	{
 		const int teeth = 8;

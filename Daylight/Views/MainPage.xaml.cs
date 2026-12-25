@@ -6,6 +6,7 @@ using Daylight.Views.Popups;
 
 namespace Daylight.Views;
 
+/// <summary>The only page. Arranges everything for the space there is and opens the popups; the logic is in <see cref="MainViewModel"/>.</summary>
 public partial class MainPage : ContentPage
 {
 	private const double SidebarSpace = 242;
@@ -54,6 +55,7 @@ public partial class MainPage : ContentPage
 	/// <summary>Only a desktop window with enough room has the legend at the side; otherwise it is a popup.</summary>
 	private bool HasSidebar => _isDesktop && _arrangement is not (null or Arrangement.Narrow);
 
+	/// <summary>The ways to place the date and the three cards.</summary>
 	private enum DetailsLayout
 	{
 		OneRow,
@@ -90,6 +92,7 @@ public partial class MainPage : ContentPage
 
 	protected override bool OnBackButtonPressed() => ClosePopup() || base.OnBackButtonPressed();
 
+	/// <summary>Creates the timeframe buttons.</summary>
 	private void CreateSegments()
 	{
 		for (var i = 0; i < _model.Presets.Count; i++)
@@ -143,6 +146,7 @@ public partial class MainPage : ContentPage
 		}
 	}
 
+	/// <summary>Shows or hides the sidebar at once, without the animation.</summary>
 	private void ShowSidebar()
 	{
 		this.AbortAnimation("sidebar");
@@ -159,6 +163,7 @@ public partial class MainPage : ContentPage
 		Sidebar.Opacity = openness;
 	}
 
+	/// <summary>Slides the sidebar to its new state.</summary>
 	private void AnimateSidebar()
 	{
 		var isOpen = _model.IsSidebarOpen;
@@ -201,6 +206,7 @@ public partial class MainPage : ContentPage
 	private void OnEndClicked(object? sender, EventArgs e) =>
 		PickDate(t => t.EndDate, new CalendarModel(_model.Range.End, _model.Range.Start.AddDays(1), _model.Data.Last), _model.SetRangeEnd);
 
+	/// <summary>Opens the calendar and passes on the date if it is confirmed.</summary>
 	private void PickDate(Func<Core.Localization.Texts, string> title, CalendarModel calendar, Action<DateOnly> accepted) =>
 		Popups.Show(title, _model.Texts, new CalendarView(calendar, _model.Texts, Popups.Close, date =>
 		{
@@ -208,6 +214,7 @@ public partial class MainPage : ContentPage
 			accepted(date);
 		}));
 
+	/// <summary>Chooses the arrangement for the current size. Runs on every resize.</summary>
 	private void Arrange()
 	{
 		if (PageGrid.Width <= 0)

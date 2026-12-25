@@ -19,6 +19,7 @@ public readonly record struct DateRange
 	/// <summary>Days from the start to the end; one less than <see cref="DayCount"/>.</summary>
 	public int Span => End.DayNumber - Start.DayNumber;
 
+	/// <summary>Number of days, counting both the first and the last one.</summary>
 	public int DayCount => Span + 1;
 
 	public bool Contains(DateOnly date) => date >= Start && date <= End;

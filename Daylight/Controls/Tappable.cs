@@ -106,6 +106,7 @@ public class Tappable : ContentView
 		set => _button.IsEnabled = value;
 	}
 
+	/// <summary>What the button shows. It gets no clicks itself.</summary>
 	public View? Body
 	{
 		get => _body;
@@ -131,6 +132,7 @@ public class Tappable : ContentView
 		UpdateFill();
 	}
 
+	/// <summary>Brightens the background a little under the mouse.</summary>
 	private void UpdateFill() => _surface.BackgroundColor = _isHovered
 		? Fill.Alpha == 0 ? Theme.Hover.WithAlpha(0.45f) : Mix(Fill, Theme.Text, 0.12f)
 		: Fill;

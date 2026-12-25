@@ -3,6 +3,7 @@ using Daylight.Core.Models;
 
 namespace Daylight.Core.Services;
 
+/// <summary>The choices of the timeframe selector.</summary>
 public enum TimeframePreset
 {
 	OneMonth,
@@ -68,6 +69,7 @@ public static class Timeframes
 	public static DateRange CenterOn(DateRange range, DateOnly date, SunDataSet data) =>
 		range.Contains(date) ? range : Fit(date.DayNumber - range.Span / 2, range.Span, data);
 
+	/// <summary>A timeframe of the given length, pushed back inside the data if it sticks out.</summary>
 	private static DateRange Fit(int startDay, int span, SunDataSet data)
 	{
 		var first = data.First.DayNumber;

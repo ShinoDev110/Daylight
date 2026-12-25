@@ -27,6 +27,7 @@ public sealed class LegendView : VerticalStackLayout
 		UpdateTexts();
 	}
 
+	/// <summary>Call after the language changed; the rows update by themselves.</summary>
 	public void UpdateTexts()
 	{
 		_valuesHeading.Text = _model.Texts.ValuesHeading;

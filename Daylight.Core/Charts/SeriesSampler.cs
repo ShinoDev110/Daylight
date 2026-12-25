@@ -8,6 +8,7 @@ public readonly record struct SamplePoint(double Index, double Value);
 /// <summary>Turns days into line points, with fewer points than days when there is no room to show them all.</summary>
 public static class SeriesSampler
 {
+	/// <summary>Points for one line, about <paramref name="maxPoints"/> at most. The last day and clock changes are always included.</summary>
 	public static List<SamplePoint> Sample(ReadOnlySpan<DayRecord> days, SunSeries series, int maxPoints)
 	{
 		var step = Math.Max(1, (int)Math.Ceiling(days.Length / (double)Math.Max(maxPoints, 2)));

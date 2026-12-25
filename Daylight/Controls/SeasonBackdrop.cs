@@ -18,6 +18,7 @@ public sealed class SeasonBackdrop : GraphicsView, IDrawable
 		InputTransparent = true;
 	}
 
+	/// <summary>Fades to the colours of a season; the first one appears at once.</summary>
 	public void Show(Season season)
 	{
 		if (_season == season)
@@ -63,6 +64,7 @@ public sealed class SeasonBackdrop : GraphicsView, IDrawable
 		canvas.FillRectangle(top);
 	}
 
+	/// <summary>Draws a round glow that fades outwards. The center is relative, from 0 to 1.</summary>
 	private static void Glow(ICanvas canvas, RectF bounds, Color color, float strength, Point center)
 	{
 		canvas.SetFillPaint(new RadialGradientPaint
@@ -79,6 +81,7 @@ public sealed class SeasonBackdrop : GraphicsView, IDrawable
 		canvas.FillRectangle(bounds);
 	}
 
+	/// <summary>The colour at the current moment of the fade.</summary>
 	private Color Blend(Color from, Color to) => new(
 		from.Red + (to.Red - from.Red) * _progress,
 		from.Green + (to.Green - from.Green) * _progress,

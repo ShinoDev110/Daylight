@@ -53,10 +53,13 @@ public sealed partial class MainViewModel : ObservableObject
 
 	public SunDataSet Data { get; }
 
+	/// <summary>The checkboxes for all six graphs.</summary>
 	public IReadOnlyList<SeriesToggle> Toggles { get; }
 
+	/// <summary>The checkboxes of the upper chart.</summary>
 	public IEnumerable<SeriesToggle> ValueToggles => Toggles.Where(t => !t.Series.IsRate);
 
+	/// <summary>The checkboxes of the lower chart.</summary>
 	public IEnumerable<SeriesToggle> RateToggles => Toggles.Where(t => t.Series.IsRate);
 
 	public IReadOnlyList<PresetOption> Presets { get; } = [.. Enum.GetValues<TimeframePreset>().Select(p => new PresetOption(p))];
@@ -70,6 +73,7 @@ public sealed partial class MainViewModel : ObservableObject
 	/// <summary>The current date in Zurich, wherever the device is.</summary>
 	public DateOnly Today { get; private set; }
 
+	/// <summary>The timeframe on display.</summary>
 	public DateRange Range { get; private set; }
 
 	/// <summary>The date that stays marked until it is released, or null.</summary>
@@ -84,14 +88,17 @@ public sealed partial class MainViewModel : ObservableObject
 	/// <summary>The day compared with the pinned one, or null.</summary>
 	public DateOnly? OtherDate => PinnedDate is not null && HoverDate != PinnedDate ? HoverDate : null;
 
+	/// <summary>All texts in the current language.</summary>
 	[ObservableProperty]
 	public partial Texts Texts { get; private set; }
 
 	public Formatter Format { get; private set; }
 
+	/// <summary>Whether the legend is open on the desktop. Remembered between starts.</summary>
 	[ObservableProperty]
 	public partial bool IsSidebarOpen { get; set; }
 
+	/// <summary>True while the start and end dates can be edited.</summary>
 	[ObservableProperty]
 	public partial bool IsCustomRange { get; private set; }
 
@@ -104,6 +111,7 @@ public sealed partial class MainViewModel : ObservableObject
 	[ObservableProperty]
 	public partial string ShownDateText { get; private set; } = "";
 
+	/// <summary>The line below the date: the compared day, a hint, or how far away the day is.</summary>
 	[ObservableProperty]
 	public partial string ShownDateNote { get; private set; } = "";
 
@@ -118,6 +126,7 @@ public sealed partial class MainViewModel : ObservableObject
 	[ObservableProperty]
 	public partial Season Season { get; private set; }
 
+	/// <summary>Changing it updates every text and is remembered.</summary>
 	public Language Language
 	{
 		get => Texts.Language;
@@ -145,18 +154,21 @@ public sealed partial class MainViewModel : ObservableObject
 			SetRange(Timeframes.FromToday(option.Preset, Today, Data));
 	}
 
+	/// <summary>Changes the start of the timeframe and switches to the custom one.</summary>
 	public void SetRangeStart(DateOnly start)
 	{
 		SelectOption(TimeframePreset.Custom);
 		SetRange(Timeframes.WithStart(Range, start, Data));
 	}
 
+	/// <summary>Changes the end of the timeframe and switches to the custom one.</summary>
 	public void SetRangeEnd(DateOnly end)
 	{
 		SelectOption(TimeframePreset.Custom);
 		SetRange(Timeframes.WithEnd(Range, end, Data));
 	}
 
+	/// <summary>Marks the date under the mouse or finger; null when it leaves the charts.</summary>
 	public void Hover(DateOnly? date)
 	{
 		if (HoverDate == date)
@@ -227,6 +239,7 @@ public sealed partial class MainViewModel : ObservableObject
 
 	partial void OnIsSidebarOpenChanged(bool value) => _settings.Write(SidebarKey, value.ToString());
 
+	/// <summary>Pins the day before or after the shown one and keeps the compared day if it is still visible.</summary>
 	private void Step(int days)
 	{
 		var date = ShownDate.AddDays(days);
@@ -245,6 +258,7 @@ public sealed partial class MainViewModel : ObservableObject
 		Pin(date);
 	}
 
+	/// <summary>Shows another timeframe and drops marked days that are no longer in it.</summary>
 	private void SetRange(DateRange range)
 	{
 		Range = range;
@@ -257,6 +271,7 @@ public sealed partial class MainViewModel : ObservableObject
 		ChartChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	/// <summary>Highlights a timeframe button without changing the timeframe.</summary>
 	private void SelectOption(TimeframePreset preset)
 	{
 		foreach (var option in Presets)
@@ -264,6 +279,7 @@ public sealed partial class MainViewModel : ObservableObject
 		IsCustomRange = preset == TimeframePreset.Custom;
 	}
 
+	/// <summary>Remembers which graphs are hidden and redraws the charts.</summary>
 	private void OnToggleChanged(string? property)
 	{
 		if (property != nameof(SeriesToggle.IsVisible))
@@ -273,6 +289,7 @@ public sealed partial class MainViewModel : ObservableObject
 		ChartChanged?.Invoke(this, EventArgs.Empty);
 	}
 
+	/// <summary>Refreshes the texts that depend only on the language.</summary>
 	private void UpdateLabels()
 	{
 		foreach (var toggle in Toggles)
@@ -305,6 +322,7 @@ public sealed partial class MainViewModel : ObservableObject
 		RangeEndText = Format.ShortDate(Range.End);
 	}
 
+	/// <summary>Refreshes everything that depends on the shown or compared day.</summary>
 	private void UpdateDay()
 	{
 		var shown = Data[ShownDate];
@@ -328,5 +346,6 @@ public sealed partial class MainViewModel : ObservableObject
 
 	private DateOnly CurrentDate() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_time.GetUtcNow(), Zurich).DateTime);
 
+	/// <summary>The name of a graph in the settings, for example "SunriseRate". Renaming one resets that setting.</summary>
 	private static string KeyOf(SunSeries series) => series.IsRate ? $"{series.Metric}Rate" : $"{series.Metric}";
 }

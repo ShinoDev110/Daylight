@@ -43,6 +43,16 @@
 	<PropertyGroup Condition="'$(AppPlatform)' == 'android'">
 		<RuntimeIdentifier>android-arm64</RuntimeIdentifier>
 		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<!-- Made by tools/create_signing_key.ps1 and kept outside the repository -->
+		<SigningFolder>$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))/.daylight-signing/</SigningFolder>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(AppPlatform)' == 'android' and Exists('$(SigningFolder)daylight.keystore')">
+		<AndroidKeyStore>true</AndroidKeyStore>
+		<AndroidSigningKeyStore>$(SigningFolder)daylight.keystore</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>daylight</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>file:$(SigningFolder)password.txt</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>file:$(SigningFolder)password.txt</AndroidSigningKeyPass>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -61,5 +71,9 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Daylight.Core\Daylight.Core.csproj" />
 	</ItemGroup>
+
+	<Target Name="WarnAboutTestKey" AfterTargets="Publish" Condition="'$(AppPlatform)' == 'android' and '$(AndroidKeyStore)' != 'true'">
+		<Warning Text="Daylight.apk is signed with a test key. Run tools/create_signing_key.ps1 once before giving it to others." />
+	</Target>
 
 </Project>

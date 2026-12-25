@@ -7,9 +7,12 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 {
 	private const float Inset = 5;
 	private const float Stretch = 26;
+	/// <summary>Moving further than this while pressed is a drag, not a tap.</summary>
 	private const float TapDistance = 6;
 
+	/// <summary>The knob: 0 is at English, 1 at German.</summary>
 	private float _position;
+	/// <summary>0 is the normal knob, 1 is fully stretched.</summary>
 	private float _stretch;
 	private float _pressX;
 	private float _pressPosition;
@@ -28,6 +31,7 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 		CancelInteraction += (_, _) => MoveTo(_language);
 	}
 
+	/// <summary>The user chose another language.</summary>
 	public event EventHandler<Language>? LanguagePicked;
 
 	public Language Language
@@ -52,6 +56,7 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 		LanguagePicked?.Invoke(this, language);
 	}
 
+	/// <summary>How far the knob moves between the two languages.</summary>
 	private float TravelWidth => (float)Width / 2 - Inset;
 
 	public void Draw(ICanvas canvas, RectF bounds)
@@ -73,6 +78,7 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 		DrawName(canvas, "Deutsch", bounds.Width * 0.75f, bounds.Height, _position);
 	}
 
+	/// <summary>Writes a language, darker the more the knob is behind it.</summary>
 	private static void DrawName(ICanvas canvas, string name, float centerX, float height, float selected)
 	{
 		selected = Math.Clamp(selected, 0, 1);
@@ -105,6 +111,7 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 		Invalidate();
 	}
 
+	/// <summary>A drag picks the closer side, a tap the side that was tapped.</summary>
 	private void Release(bool isInside)
 	{
 		if (_isDragging)
@@ -115,6 +122,7 @@ public sealed class LanguageSwitch : GraphicsView, IDrawable
 			MoveTo(_language);
 	}
 
+	/// <summary>Lets the knob spring to a language without choosing it.</summary>
 	private void MoveTo(Language language)
 	{
 		AnimateStretch(0, 520, Easing.SpringOut);

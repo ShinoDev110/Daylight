@@ -2,6 +2,7 @@ using Daylight.Core.Models;
 
 namespace Daylight.Core.Charts;
 
+/// <summary>What a date label names: a day, a month or a year.</summary>
 public enum DateTickUnit
 {
 	Day,
@@ -19,6 +20,7 @@ public static class DateTicks
 	private static readonly int[] MonthSteps = [1, 2, 3, 6];
 	private static readonly int[] YearSteps = [1, 2, 5, 10];
 
+	/// <summary>Picks the smallest step that needs about <paramref name="maxTicks"/> labels at most.</summary>
 	public static IReadOnlyList<DateTick> Create(DateRange range, int maxTicks)
 	{
 		maxTicks = Math.Max(maxTicks, 1);
@@ -82,5 +84,6 @@ public static class DateTicks
 		return ticks;
 	}
 
+	/// <summary>The next multiple of the step, so labels stay on the same dates when the timeframe moves.</summary>
 	private static int RoundUp(int value, int step) => (value + step - 1) / step * step;
 }

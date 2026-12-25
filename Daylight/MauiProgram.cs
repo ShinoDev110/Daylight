@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Daylight;
 
+/// <summary>Starts the app on both platforms and connects its parts.</summary>
 public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()

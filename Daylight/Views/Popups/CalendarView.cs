@@ -50,6 +50,7 @@ public sealed class CalendarView : VerticalStackLayout
 		Update();
 	}
 
+	/// <summary>What the grid shows: the days, or all months or years to pick from.</summary>
 	private enum Mode
 	{
 		Days,
@@ -64,6 +65,7 @@ public sealed class CalendarView : VerticalStackLayout
 		Update();
 	}
 
+	/// <summary>Opens the months or years, or goes back to the days if they are already open.</summary>
 	private void Switch(Mode mode)
 	{
 		_mode = _mode == mode ? Mode.Days : mode;

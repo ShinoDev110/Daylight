@@ -10,8 +10,10 @@ public sealed record ChartPanel(
 	double Max,
 	double GridStep)
 {
+	/// <summary>Vertical position of a value; larger values are higher up.</summary>
 	public float ToY(double value) => (float)(PlotBottom - (value - Min) / (Max - Min) * (PlotBottom - PlotTop));
 
+	/// <summary>The values that get a horizontal grid line, from bottom to top.</summary>
 	public IEnumerable<double> GridValues()
 	{
 		for (var value = Min; value <= Max; value += GridStep)
@@ -30,6 +32,7 @@ public sealed class ChartLayout
 	public const float PanelPadding = 14;
 	public const float DateBandHeight = 30;
 
+	/// <summary>Grid lines closer together than this would crowd their labels.</summary>
 	private const float MinGridSpacing = 24;
 
 	private ChartLayout(float width, float height, int dayCount)
@@ -48,8 +51,10 @@ public sealed class ChartLayout
 	/// <summary>Index of the last day; the first one has index 0.</summary>
 	public int LastIndex { get; }
 
+	/// <summary>Where the first day is; left of it are the labels of the scale.</summary>
 	public float PlotLeft { get; }
 
+	/// <summary>Where the last day is.</summary>
 	public float PlotRight { get; }
 
 	/// <summary>The upper chart, or null if it is hidden.</summary>
@@ -61,8 +66,10 @@ public sealed class ChartLayout
 	/// <summary>Top of the strip with the date labels: between two charts, or below a single one.</summary>
 	public float DateBandTop { get; private init; }
 
+	/// <summary>True if every graph is hidden, so there is no chart at all.</summary>
 	public bool IsEmpty => Values is null && Rates is null;
 
+	/// <summary>Divides the space between the charts that are shown. A single chart gets all of it.</summary>
 	public static ChartLayout Create(float width, float height, int dayCount, bool showValues, bool showRates)
 	{
 		if (dayCount < 2)
@@ -81,12 +88,14 @@ public sealed class ChartLayout
 		};
 	}
 
+	/// <summary>Horizontal position of a day, counted from the first day of the timeframe.</summary>
 	public float XOf(double dayIndex) => (float)(PlotLeft + dayIndex / LastIndex * (PlotRight - PlotLeft));
 
 	/// <summary>The day closest to a horizontal position; positions outside give the first or last day.</summary>
 	public int IndexAt(float x) =>
 		(int)Math.Clamp(Math.Round((x - PlotLeft) / (double)(PlotRight - PlotLeft) * LastIndex), 0, LastIndex);
 
+	/// <summary>Creates a panel with the finest grid that still leaves room for its labels.</summary>
 	private static ChartPanel CreatePanel(float top, float height, double min, double max, double[] steps)
 	{
 		var plotTop = top + CaptionHeight;

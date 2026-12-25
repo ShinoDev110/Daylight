@@ -13,6 +13,7 @@ public sealed class SunDataSet
 
 	private readonly DayRecord[] _days;
 
+	/// <summary>Checks that the days follow each other, because days are looked up by their position.</summary>
 	public SunDataSet(IEnumerable<DayRecord> days)
 	{
 		_days = [.. days];
@@ -36,8 +37,10 @@ public sealed class SunDataSet
 
 	public bool Contains(DateOnly date) => date >= First && date <= Last;
 
+	/// <summary>The date itself, or the closest one we have data for.</summary>
 	public DateOnly Clamp(DateOnly date) => date < First ? First : date > Last ? Last : date;
 
+	/// <summary>All days of a timeframe, without copying them.</summary>
 	public ReadOnlySpan<DayRecord> Slice(DateRange range)
 	{
 		if (!Contains(range.Start) || !Contains(range.End))
@@ -55,6 +58,7 @@ public sealed class SunDataSet
 		return Parse(reader);
 	}
 
+	/// <summary>Reads the CSV format written by tools/generate_sun_data.py.</summary>
 	public static SunDataSet Parse(TextReader reader)
 	{
 		if (reader.ReadLine() != Header)

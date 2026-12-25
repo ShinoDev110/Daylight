@@ -10,8 +10,11 @@ namespace Daylight.Controls;
 /// </summary>
 public sealed class SunChart : Grid
 {
+	/// <summary>Room for one date label.</summary>
 	private const float TickSpacing = 62;
+	/// <summary>Moving further than this while pressed is a drag, not a tap.</summary>
 	private const float TapDistance = 8;
+	/// <summary>How close to the pinned line a tap has to be to release it.</summary>
 	private const float TouchReach = 22;
 	private const float MouseReach = 7;
 
@@ -38,6 +41,7 @@ public sealed class SunChart : Grid
 		_markers.EndInteraction += (_, e) => Release(e.IsInsideBounds);
 	}
 
+	/// <summary>Connects the charts to the data they show. Call once.</summary>
 	public void Attach(MainViewModel model)
 	{
 		_model = model;
@@ -54,6 +58,7 @@ public sealed class SunChart : Grid
 		model.MarkersChanged += (_, _) => _markers.Invalidate();
 	}
 
+	/// <summary>Fades graphs in or out if some were just shown or hidden.</summary>
 	private void FadeLines(LinesDrawable lines)
 	{
 		if (!lines.StartFade())
@@ -72,6 +77,7 @@ public sealed class SunChart : Grid
 		_markers.Invalidate();
 	}
 
+	/// <summary>The layout for the current size, shared by both layers and only calculated when something changed.</summary>
 	private ChartLayout GetLayout(float width, float height)
 	{
 		if (_layout is null || _layout.Width != width || _layout.Height != height)
@@ -87,6 +93,7 @@ public sealed class SunChart : Grid
 		return _layout;
 	}
 
+	/// <summary>The date at a position, or null while there is no chart.</summary>
 	private DateOnly? DateAt(PointF point) => _model is null || _layout is null || _layout.IsEmpty
 		? null
 		: _model.Range.Start.AddDays(_layout.IndexAt(point.X));
@@ -97,6 +104,7 @@ public sealed class SunChart : Grid
 			_model?.Hover(DateAt(point));
 	}
 
+	/// <summary>Moves the line with the finger, once it has moved too far for a tap.</summary>
 	private void DragTo(PointF point)
 	{
 		if (_isTap && point.Distance(_pressPoint) < TapDistance)
@@ -106,6 +114,7 @@ public sealed class SunChart : Grid
 		_model?.Hover(DateAt(point));
 	}
 
+	/// <summary>A tap pins the day, or releases the pinned day if it was close to its line.</summary>
 	private void Release(bool isInside)
 	{
 		if (!_isTap || !isInside || _model is null || DateAt(_pressPoint) is not { } date)
@@ -123,6 +132,7 @@ public sealed class SunChart : Grid
 	/// <summary>The panels, scales and lines.</summary>
 	private sealed class LinesDrawable(MainViewModel model, Func<float, float, ChartLayout> getLayout) : IDrawable
 	{
+		/// <summary>Distance between two points of a line; closer ones wouldn't be visible.</summary>
 		private const float PointSpacing = 1.5f;
 
 		private readonly Dictionary<SunSeries, (float From, float To)> _fades =
@@ -132,6 +142,7 @@ public sealed class SunChart : Grid
 		private float _progress = 1;
 		private ChartLayout? _pathLayout;
 
+		/// <summary>How visible a graph is right now, from 0 to 1.</summary>
 		public float OpacityOf(SunSeries series)
 		{
 			var (from, to) = _fades[series];
@@ -208,6 +219,7 @@ public sealed class SunChart : Grid
 			}
 		}
 
+		/// <summary>Draws one graph: a wide, faint line as a glow with the actual line on top.</summary>
 		private void DrawSeries(ICanvas canvas, ChartLayout layout, SunSeries series)
 		{
 			var opacity = OpacityOf(series);
@@ -257,6 +269,7 @@ public sealed class SunChart : Grid
 			}
 		}
 
+		/// <summary>The dotted line at the current day.</summary>
 		private void DrawToday(ICanvas canvas, ChartLayout layout)
 		{
 			if (!model.Range.Contains(model.Today))
@@ -273,6 +286,7 @@ public sealed class SunChart : Grid
 		}
 	}
 
+	/// <summary>The date labels that fit below the charts.</summary>
 	private static IReadOnlyList<DateTick> TicksOf(MainViewModel model, ChartLayout layout) =>
 		DateTicks.Create(model.Range, (int)((layout.PlotRight - layout.PlotLeft) / TickSpacing));
 
@@ -345,6 +359,7 @@ public sealed class SunChart : Grid
 			bool IsCovered(RectF? label) => label is { } l && x + halfWidth > l.Left - 2 && x - halfWidth < l.Right + 2;
 		}
 
+		/// <summary>Draws a marked day and returns the area of its label.</summary>
 		private RectF DrawMarker(ICanvas canvas, ChartLayout layout, DateOnly date, float strength, RectF? otherLabel)
 		{
 			var x = XOf(layout, date);
@@ -371,6 +386,7 @@ public sealed class SunChart : Grid
 			return DrawLabel(canvas, layout, x, model.Format.ShortDate(date), strength, otherLabel);
 		}
 
+		/// <summary>Draws the date of a marked day, moved aside if the other label is in the way.</summary>
 		private static RectF DrawLabel(ICanvas canvas, ChartLayout layout, float x, string text, float strength, RectF? otherLabel)
 		{
 			var width = canvas.GetStringSize(text, Microsoft.Maui.Graphics.Font.DefaultBold, 12).Width + 20;

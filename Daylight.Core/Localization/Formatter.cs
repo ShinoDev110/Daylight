@@ -63,6 +63,7 @@ public sealed class Formatter(Texts texts)
 		return $"{amount} {Direction(metric, difference > TimeSpan.Zero)}";
 	}
 
+	/// <summary>The label below the charts, for example "4 Jan", "Mar", "Jan 2027" or "2030".</summary>
 	public string Tick(DateTick tick) => tick.Unit switch
 	{
 		DateTickUnit.Day when IsGerman => $"{tick.Date.Day}. {texts.ShortMonths[tick.Date.Month - 1]}",

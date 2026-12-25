@@ -2,6 +2,7 @@ using Daylight.Views;
 
 namespace Daylight;
 
+/// <summary>Creates the window and keeps the date up to date while it is open.</summary>
 public partial class App : Application
 {
 	private readonly IServiceProvider _services;

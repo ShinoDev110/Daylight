@@ -1,5 +1,6 @@
 namespace Daylight.Core.Services;
 
+/// <summary>The four seasons, which colour the background.</summary>
 public enum Season
 {
 	Winter,
@@ -58,6 +59,8 @@ public static class Seasons
 		return DateOnly.FromDateTime(EventUtc(index, year).AddHours(utcOffsetHours));
 	}
 
+	/// <summary>The moment of an equinox or solstice, accurate to about a minute.</summary>
+	/// <param name="index">Row in <see cref="MeanEvents"/>.</param>
 	private static DateTime EventUtc(int index, int year)
 	{
 		var m = MeanEvents[index];

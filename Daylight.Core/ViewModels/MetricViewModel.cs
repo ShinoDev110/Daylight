@@ -18,12 +18,15 @@ public sealed partial class MetricViewModel(SunMetric metric) : ObservableObject
 	[ObservableProperty]
 	public partial string Rate { get; private set; } = "";
 
+	/// <summary>The value on the compared day; empty without a comparison.</summary>
 	[ObservableProperty]
 	public partial string OtherValue { get; private set; } = "";
 
+	/// <summary>The rate on the compared day; empty without a comparison.</summary>
 	[ObservableProperty]
 	public partial string OtherRate { get; private set; } = "";
 
+	/// <summary>How much the compared day differs, for example "31 min 56 s later".</summary>
 	[ObservableProperty]
 	public partial string Difference { get; private set; } = "";
 

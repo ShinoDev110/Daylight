@@ -17,6 +17,7 @@ public sealed record DayRecord(
 	double SunsetRate,
 	double DayLengthRate)
 {
+	/// <summary>The clock time or length of a metric on this day.</summary>
 	public TimeSpan Value(SunMetric metric) => metric switch
 	{
 		SunMetric.Sunrise => Sunrise,
@@ -24,6 +25,7 @@ public sealed record DayRecord(
 		_ => DayLength,
 	};
 
+	/// <summary>The change of a metric in minutes per day.</summary>
 	public double Rate(SunMetric metric) => metric switch
 	{
 		SunMetric.Sunrise => SunriseRate,

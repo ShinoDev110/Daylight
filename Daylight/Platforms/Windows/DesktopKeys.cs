@@ -8,6 +8,7 @@ namespace Daylight.WinUI;
 /// <summary>Arrow keys move the marked date by a day, and Escape closes popups.</summary>
 internal static class DesktopKeys
 {
+	/// <summary>Listens on the whole window, so the keys work wherever the focus is.</summary>
 	public static void Attach(MainPage page)
 	{
 		if (page.Window?.Handler?.PlatformView is not Microsoft.UI.Xaml.Window { Content: { } content })

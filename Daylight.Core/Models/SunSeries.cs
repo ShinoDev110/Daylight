@@ -11,6 +11,7 @@ public enum SunMetric
 /// <summary>One line in a chart: a metric, either as its value or as its change per day.</summary>
 public readonly record struct SunSeries(SunMetric Metric, bool IsRate)
 {
+	/// <summary>All six lines, in the order of the legend.</summary>
 	public static IReadOnlyList<SunSeries> All { get; } =
 	[
 		new(SunMetric.Sunrise, false),

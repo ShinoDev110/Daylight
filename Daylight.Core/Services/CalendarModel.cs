@@ -1,5 +1,8 @@
 namespace Daylight.Core.Services;
 
+/// <summary>One cell of the calendar.</summary>
+/// <param name="IsInMonth">False for the days of the neighbouring months that fill up the weeks.</param>
+/// <param name="IsAllowed">False for days that can't be picked.</param>
 public readonly record struct CalendarDay(DateOnly Date, bool IsInMonth, bool IsAllowed, bool IsSelected);
 
 /// <summary>State of the calendar popup: a selected day that never leaves the allowed dates.</summary>
@@ -26,6 +29,7 @@ public sealed class CalendarModel
 	/// <summary>The year on display, which can differ from the selected one while paging through months.</summary>
 	public int Year { get; private set; }
 
+	/// <summary>The month on display, from 1 to 12.</summary>
 	public int Month { get; private set; }
 
 	public bool CanGoBack => MonthIndex(Year, Month) > MonthIndex(Min.Year, Min.Month);
@@ -37,6 +41,7 @@ public sealed class CalendarModel
 	public bool IsMonthAllowed(int month) =>
 		MonthIndex(Year, month) >= MonthIndex(Min.Year, Min.Month) && MonthIndex(Year, month) <= MonthIndex(Max.Year, Max.Month);
 
+	/// <summary>Selects a day and shows its month. Ignores days that aren't allowed.</summary>
 	public void Select(DateOnly date)
 	{
 		if (!IsAllowed(date))
@@ -87,5 +92,6 @@ public sealed class CalendarModel
 
 	private DateOnly Clamp(DateOnly date) => date < Min ? Min : date > Max ? Max : date;
 
+	/// <summary>Numbers all months in a row, so they can be compared and added across years.</summary>
 	private static int MonthIndex(int year, int month) => year * 12 + month - 1;
 }
