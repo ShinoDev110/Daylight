@@ -50,10 +50,7 @@
 		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" Include="Resources\AppIcon\Windows\appicon.svg" />
 		<MauiIcon Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" Include="Resources\AppIcon\Android\appicon.svg" ForegroundFile="Resources\AppIcon\Android\appiconfg.svg" ForegroundScale="0.65" />
 
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2A96FA" BaseSize="128,128" />
-		<MauiImage Include="Resources\Images\*" Exclude="**\.gitkeep" />
-		<MauiFont Include="Resources\Fonts\*" />
-		<MauiAsset Include="Resources\Raw\**" Exclude="**\.gitkeep" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1E2433" BaseSize="128,128" />
 	</ItemGroup>
 
 	<ItemGroup>

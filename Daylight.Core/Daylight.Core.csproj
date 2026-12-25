@@ -11,4 +11,8 @@
     <EmbeddedResource Include="..\data\zurich_sun_2020-2050.csv" Link="Data\zurich_sun.csv" LogicalName="zurich_sun.csv" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
 </Project>

@@ -1,7 +1,96 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:Daylight"
+             xmlns:controls="clr-namespace:Daylight.Controls"
+             xmlns:popups="clr-namespace:Daylight.Views.Popups"
+             xmlns:vm="clr-namespace:Daylight.Core.ViewModels;assembly=Daylight.Core"
              x:Class="Daylight.Views.MainPage"
-             Title="Daylight">
+             x:DataType="vm:MainViewModel"
+             BackgroundColor="{x:Static app:Theme.Background}"
+             SafeAreaEdges="None">
+
+    <Grid SafeAreaEdges="None">
+        <controls:SeasonBackdrop x:Name="Backdrop" />
+
+        <Grid SafeAreaEdges="Container">
+            <Grid x:Name="PageGrid" Padding="16,10,16,16" RowSpacing="12" RowDefinitions="Auto,*">
+
+                <!-- Settings, timeframe and legend button -->
+                <Grid x:Name="Header" ColumnSpacing="12" RowSpacing="10"
+                      RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto">
+                    <controls:IconButton x:Name="SettingsButton" Icon="Settings"
+                                         Description="{Binding Texts.Settings}" Clicked="OnSettingsClicked" />
+
+                    <VerticalStackLayout x:Name="TitleBlock" Grid.Column="1" VerticalOptions="Center">
+                        <Label Text="Daylight" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="{Binding Texts.Place}" Style="{StaticResource Muted}" TextColor="{x:Static app:Theme.TextOnGlow}" />
+                    </VerticalStackLayout>
+
+                    <Grid x:Name="Timeframe" Grid.Column="2" ColumnSpacing="10" RowSpacing="8"
+                          RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto">
+                        <Border Style="{StaticResource Card}" StrokeShape="RoundRectangle 15" Padding="4">
+                            <Grid x:Name="Segments" ColumnDefinitions="*,*,*,*" ColumnSpacing="2" HeightRequest="38" />
+                        </Border>
+                        <Grid x:Name="CustomRange" Grid.Column="1" ColumnDefinitions="*,*" ColumnSpacing="8"
+                              HeightRequest="46" IsVisible="{Binding IsCustomRange}">
+                            <controls:Tappable x:Name="StartButton" Corner="15" Fill="{x:Static app:Theme.ChartPanel}"
+                                               Description="{Binding Texts.StartDate}" Clicked="OnStartClicked">
+                                <HorizontalStackLayout Spacing="8" Padding="14,0">
+                                    <Label Text="{Binding Texts.From}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                                    <Label Text="{Binding RangeStartText}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </controls:Tappable>
+                            <controls:Tappable x:Name="EndButton" Grid.Column="1" Corner="15" Fill="{x:Static app:Theme.ChartPanel}"
+                                               Description="{Binding Texts.EndDate}" Clicked="OnEndClicked">
+                                <HorizontalStackLayout Spacing="8" Padding="14,0">
+                                    <Label Text="{Binding Texts.To}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                                    <Label Text="{Binding RangeEndText}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </controls:Tappable>
+                        </Grid>
+                    </Grid>
+
+                    <controls:IconButton x:Name="LegendButton" Grid.Column="3" Icon="Menu"
+                                         Description="{Binding Texts.Legend}" Clicked="OnLegendClicked" />
+                </Grid>
+
+                <!-- Values of the shown day, then the charts -->
+                <Grid x:Name="MainArea" Grid.Row="1" RowSpacing="12" ColumnSpacing="12"
+                      RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
+                    <ScrollView x:Name="DetailsScroller" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Never">
+                        <Grid x:Name="Details" ColumnSpacing="10" RowSpacing="8">
+                            <Grid x:Name="DayPicker" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,28" ColumnSpacing="4" VerticalOptions="Center">
+                                <controls:IconButton Icon="Left" Command="{Binding StepBackCommand}" Description="{Binding Texts.PreviousDay}" />
+                                <controls:Tappable Grid.Column="1" HeightRequest="44" Description="{Binding Texts.ShowDate}" Clicked="OnDateClicked">
+                                    <HorizontalStackLayout x:Name="DateRow" Spacing="9" HorizontalOptions="Center">
+                                        <Label Text="{Binding ShownDateText}" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </controls:Tappable>
+                                <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="3" HorizontalOptions="Center" Spacing="6">
+                                    <Label Text="{Binding ShownDateNote}" Style="{StaticResource Muted}" TextColor="{x:Static app:Theme.TextOnGlow}" VerticalOptions="Center" />
+                                    <controls:Tappable x:Name="ReleaseButton" WidthRequest="34" HeightRequest="28" Corner="10"
+                                                       Fill="{x:Static app:Theme.ChartPanel}" IsVisible="{Binding CanRelease}"
+                                                       Command="{Binding ReleaseCommand}" Description="{Binding Texts.Unpin}" />
+                                </HorizontalStackLayout>
+                                <controls:IconButton Grid.Column="2" Icon="Right" Command="{Binding StepForwardCommand}" Description="{Binding Texts.NextDay}" />
+                            </Grid>
+                            <controls:MetricCard x:Name="SunriseCard" BindingContext="{Binding Sunrise}" x:DataType="vm:MainViewModel" />
+                            <controls:MetricCard x:Name="SunsetCard" BindingContext="{Binding Sunset}" x:DataType="vm:MainViewModel" />
+                            <controls:MetricCard x:Name="DayLengthCard" BindingContext="{Binding DayLength}" x:DataType="vm:MainViewModel" />
+                        </Grid>
+                    </ScrollView>
+
+                    <controls:SunChart x:Name="Chart" Grid.Row="1" Grid.ColumnSpan="2" SemanticProperties.Description="{Binding Texts.Chart}" />
+                </Grid>
+
+                <!-- Legend at the side, on the desktop only -->
+                <Border x:Name="Sidebar" Grid.Row="1" Style="{StaticResource Card}" Padding="10,14"
+                        WidthRequest="230" HorizontalOptions="End" IsVisible="False" />
+            </Grid>
+        </Grid>
+
+        <popups:PopupHost x:Name="Popups" />
+    </Grid>
 
 </ContentPage>
