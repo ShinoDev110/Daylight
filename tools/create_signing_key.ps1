@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Force $Folder | Out-Null
 try {
 	# The signing tool reads one line for the store and one for the key inside it. Both are the same.
 	[IO.File]::WriteAllText($passwordFile, "$text`n$text`n")
-	& $keytool -genkeypair -keystore $keystore -storetype PKCS12 -alias daylight -keyalg RSA -keysize 4096 `
+	& $keytool '-J-Duser.language=en' '-J-Duser.country=US' -genkeypair -keystore $keystore -storetype PKCS12 -alias daylight -keyalg RSA -keysize 4096 `
 		-validity 10950 -dname 'CN=Daylight' '-storepass:file' $passwordFile
 	if ($LASTEXITCODE -ne 0 -or -not (Test-Path $keystore)) {
 		throw 'keytool could not create the key.'
